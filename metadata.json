@@ -1,0 +1,6 @@
+{
+  "name": "Cadence — Doctor Appointment Scheduler",
+  "description": "Offline-ready Swiss-editorial single-page doctor appointment scheduler with conflict-free 30-minute slot locking, rescheduling, and local persistence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

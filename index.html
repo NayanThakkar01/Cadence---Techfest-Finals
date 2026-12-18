@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cadence — Doctor Appointment Scheduler</title>
+    <meta
+      name="description"
+      content="Cadence is a calm, Swiss-editorial doctor appointment scheduler for instant conflict-free 30-minute clinical bookings."
+    />
+    <meta property="og:title" content="Cadence — Doctor Appointment Scheduler" />
+    <meta
+      property="og:description"
+      content="Instant conflict-free 30-minute clinical appointment scheduling, rescheduling, and live availability tracking."
+    />
+    <meta property="og:type" content="website" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3E.c%7Bstroke:%230D0D0D%7D@media(prefers-color-scheme:dark)%7B.c%7Bstroke:%23F5F5F5%7D%7D%3C/style%3E%3Cpath class='c' d='M23.5 9.2A10.5 10.5 0 1 0 23.5 22.8' fill='none' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M13 16h3.2l1.8-4.8 2.6 9.6 2.1-4.8H28' fill='none' stroke='%23D72638' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='28' cy='16' r='1.8' fill='%23D72638'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <!-- Calm Drifting Ambient Background -->
+    <div class="ambient-bg" aria-hidden="true"></div>
+
+    <!-- Cover Screen -->
+    <section id="cover-screen" class="cover-screen" aria-label="Welcome to Cadence">
+      <div class="cover-dot-grid" aria-hidden="true"></div>
+
+      <div class="cover-bento-shell">
+        <header class="cover-topbar bento-card">
+          <div class="brand-lockup">
+            <svg
+              class="brand-logo-svg"
+              width="30"
+              height="30"
+              viewBox="0 0 32 32"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                class="logo-arc"
+                d="M23.5 9.2A10.5 10.5 0 1 0 23.5 22.8"
+                stroke-width="3.2"
+                stroke-linecap="round"
+              />
+              <path
+                class="logo-pulse"
+                d="M13 16h3.2l1.8-4.8 2.6 9.6 2.1-4.8H28"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle class="logo-dot" cx="28" cy="16" r="1.8" />
+            </svg>
+            <span class="brand-name">Cadence</span>
+            <span class="meta-sep" aria-hidden="true">&middot;</span>
+            <span class="brand-sub">Doctor Appointment Scheduler</span>
+          </div>
+
+          <div class="cover-topbar-right">
+            <div class="cover-live-status" aria-label="Live clinic time and status">
+              <span id="cover-clinic-status" class="clinic-status-badge">
+                <span class="clinic-status-dot" aria-hidden="true"></span>
+                <span id="cover-clinic-status-text">OPEN NOW &middot; Accepting Slots</span>
+              </span>
+              <span class="meta-sep" aria-hidden="true">&middot;</span>
+              <time id="cover-live-clock" class="cover-clock mono-num">--:--:--</time>
+            </div>
+
+            <button
+              type="button"
+              id="cover-theme-toggle"
+              class="theme-toggle-btn"
+              aria-label="Toggle color theme"
+            >
+              <span class="theme-icon" aria-hidden="true"></span>
+              <span class="theme-label">Dark Mode</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="cover-main-grid">
+          <div class="cover-hero bento-card">
+            <p class="cover-kicker">Precision Clinical Desk</p>
+            <h1 class="cover-headline">Conflict-free clinical scheduling.</h1>
+            <p class="cover-description">
+              Book 30-minute specialist consultations with real-time slot locking, automatic
+              lunch-window protection, Sunday closure enforcement, and instant rescheduling.
+            </p>
+
+            <div class="ecg-hairline" aria-hidden="true">
+              <svg
+                class="ecg-hairline-svg"
+                viewBox="0 0 600 28"
+                preserveAspectRatio="none"
+              >
+                <line class="ecg-base-line" x1="0" y1="14" x2="600" y2="14" />
+                <path
+                  class="ecg-trace-path"
+                  d="M0 14 H185 L194 14 L200 6 L207 23 L214 3 L221 19 L227 14 H390 L398 14 L403 8 L409 21 L415 5 L421 18 L427 14 H600"
+                />
+                <path
+                  class="ecg-pulse-sweep"
+                  d="M0 14 H185 L194 14 L200 6 L207 23 L214 3 L221 19 L227 14 H390 L398 14 L403 8 L409 21 L415 5 L421 18 L427 14 H600"
+                />
+              </svg>
+            </div>
+
+            <div class="cover-actions">
+              <button type="button" id="launch-scheduler-btn" class="btn-primary btn-launch">
+                <span>Launch Scheduler</span>
+                <svg
+                  class="launch-arrow"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3 8h10M9 4l4 4-4 4"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+              <span class="cover-note">Offline-ready &middot; Saved locally in browser</span>
+            </div>
+          </div>
+
+          <!-- Interactive 4-Step Walkthrough -->
+          <div id="cover-walkthrough" class="walkthrough-panel bento-card" aria-label="How It Works">
+            <div class="walkthrough-header">
+              <span class="walkthrough-kicker">How It Works</span>
+              <span id="walkthrough-step-counter" class="walkthrough-counter mono-num">
+                Step 01 / 04
+              </span>
+            </div>
+
+            <div class="walkthrough-progress-track" aria-hidden="true">
+              <div id="walkthrough-progress-bar" class="walkthrough-progress-bar"></div>
+            </div>
+
+            <div class="walkthrough-steps" role="tablist" aria-label="Scheduler workflow steps">
+              <button
+                type="button"
+                class="walkthrough-step is-active"
+                data-step="0"
+                role="tab"
+                aria-selected="true"
+              >
+                <span class="step-num mono-num">01</span>
+                <span class="step-copy">
+                  <strong>Pick a Doctor &amp; Date</strong>
+                  <span>Closed Sundays, past dates blocked</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="walkthrough-step"
+                data-step="1"
+                role="tab"
+                aria-selected="false"
+              >
+                <span class="step-num mono-num">02</span>
+                <span class="step-copy">
+                  <strong>Choose a Free 30-Min Slot</strong>
+                  <span>1:00&ndash;2:00 PM Lunch Break locked</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="walkthrough-step"
+                data-step="2"
+                role="tab"
+                aria-selected="false"
+              >
+                <span class="step-num mono-num">03</span>
+                <span class="step-copy">
+                  <strong>Enter Patient Details</strong>
+                  <span>Auto-checks phone to block double-booking across doctors</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="walkthrough-step"
+                data-step="3"
+                role="tab"
+                aria-selected="false"
+              >
+                <span class="step-num mono-num">04</span>
+                <span class="step-copy">
+                  <strong>Manage, Reschedule or Print Slip</strong>
+                  <span>Instant updates, saved in localStorage</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="walkthrough-preview-card" role="tabpanel">
+              <div id="walkthrough-preview-body" class="walkthrough-preview-body">
+                <!-- Populated & transitioned by script.js -->
+              </div>
+              <div class="walkthrough-preview-footer">
+                <span id="walkthrough-preview-caption" class="walkthrough-caption">
+                  Select a specialist and valid clinic day.
+                </span>
+                <button type="button" id="walkthrough-next-btn" class="btn-secondary-sm">
+                  Next Step &rarr;
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cover-bottom-block">
+          <div class="cover-stats" aria-label="Clinic overview">
+            <div class="cover-stat-cell bento-card">
+              <span class="cover-stat-label">Doctors Available</span>
+              <span id="cover-stat-doctors" class="cover-stat-value mono-num">5</span>
+            </div>
+            <div class="cover-stat-cell bento-card">
+              <span class="cover-stat-label">Slot Interval</span>
+              <span class="cover-stat-value mono-num">30 min</span>
+            </div>
+            <div class="cover-stat-cell bento-card">
+              <span class="cover-stat-label">Clinic Hours</span>
+              <span class="cover-stat-value mono-num">09:00 &ndash; 17:00</span>
+            </div>
+            <div class="cover-stat-cell bento-card">
+              <span class="cover-stat-label">Appointments Today</span>
+              <span id="cover-stat-today" class="cover-stat-value mono-num">0</span>
+            </div>
+          </div>
+
+          <div class="cover-marquee bento-card" aria-label="Specialist directory ticker">
+            <div id="cover-marquee-track" class="marquee-track">
+              <!-- Populated dynamically by script.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <div id="workspace-app" class="workspace-app is-hidden" aria-hidden="true">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-brand-zone">
+            <button
+              type="button"
+              id="back-to-cover-btn"
+              class="brand-button"
+              title="Return to cover screen"
+            >
+              <svg
+                class="brand-logo-svg"
+                width="28"
+                height="28"
+                viewBox="0 0 32 32"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  class="logo-arc"
+                  d="M23.5 9.2A10.5 10.5 0 1 0 23.5 22.8"
+                  stroke-width="3.2"
+                  stroke-linecap="round"
+                />
+                <path
+                  class="logo-pulse"
+                  d="M13 16h3.2l1.8-4.8 2.6 9.6 2.1-4.8H28"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <circle class="logo-dot" cx="28" cy="16" r="1.8" />
+              </svg>
+              <span class="brand-name">Cadence</span>
+            </button>
+            <span class="brand-divider" aria-hidden="true">/</span>
+            <span class="brand-subtitle-inline">Doctor Appointment Scheduler</span>
+          </div>
+
+          <nav id="topbar-nav" class="topbar-nav" aria-label="Workspace sections">
+            <a href="#booking-desk" id="nav-booking-desk" class="nav-link is-active">
+              Booking Desk
+            </a>
+            <a href="#appointments-section" id="nav-appointments" class="nav-link">
+              All Appointments
+            </a>
+            <span id="nav-underline" class="nav-underline" aria-hidden="true"></span>
+          </nav>
+
+          <div class="topbar-right">
+            <div class="topbar-counters" aria-label="Live appointment counts">
+              <div class="counter-item">
+                <span class="counter-label">Appointments Today</span>
+                <span id="stat-today" class="counter-value mono-num">0</span>
+              </div>
+              <div class="counter-divider" aria-hidden="true"></div>
+              <div class="counter-item">
+                <span class="counter-label">Upcoming Appointments</span>
+                <span id="stat-upcoming" class="counter-value mono-num">0</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              id="theme-toggle-btn"
+              class="theme-toggle-btn"
+              aria-label="Toggle color theme"
+            >
+              <span class="theme-icon" aria-hidden="true"></span>
+              <span class="theme-label">Dark Mode</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="workspace-main">
+        <!-- Bento Split-Desk Booking Workspace -->
+        <section id="booking-desk" class="split-desk" aria-label="Booking Desk">
+          <!-- Left Rail: Doctor Roster Bento Card -->
+          <aside class="doctor-rail bento-card" aria-label="Doctor roster">
+            <div class="rail-header">
+              <div>
+                <h2 class="section-title">Specialist Roster</h2>
+                <p id="doctor-count" class="rail-subtitle mono-num">5 specialists</p>
+              </div>
+              <button type="button" id="add-doctor-btn" class="btn-secondary-sm add-doctor-btn">
+                + Add Doctor
+              </button>
+            </div>
+
+            <div class="rail-search-wrap">
+              <label for="doctor-search" class="sr-only">Filter doctors by name or specialty</label>
+              <input
+                type="search"
+                id="doctor-search"
+                class="text-input search-input"
+                placeholder="Search doctor or specialty..."
+                autocomplete="off"
+              />
+              <button
+                type="button"
+                id="clear-doctor-search"
+                class="clear-inline-btn is-hidden"
+                aria-label="Clear doctor search"
+              >
+                Clear
+              </button>
+            </div>
+
+            <div id="doctor-list" class="doctor-list" role="listbox" aria-label="Select a doctor">
+              <!-- Rendered dynamically by script.js -->
+            </div>
+          </aside>
+
+          <!-- Right Stage: Compact Above-the-Fold Bento Schedule & Ticket -->
+          <div class="schedule-stage">
+            <!-- Doctor Banner + Horizontal Pill Date Strip Card -->
+            <div class="stage-top-card bento-card">
+              <div class="stage-header">
+                <div class="stage-doctor-info">
+                  <div class="availability-line">
+                    <span id="live-availability-dot" class="live-dot" aria-hidden="true"></span>
+                    <span id="active-slot-summary" class="availability-text mono-num">
+                      Loading schedule...
+                    </span>
+                  </div>
+                  <h2 id="active-doctor-name" class="stage-doctor-name">Select a Doctor</h2>
+                  <p id="active-doctor-meta" class="stage-doctor-meta">
+                    Choose a specialist from the roster to inspect availability.
+                  </p>
+                </div>
+
+                <div class="stage-quick-actions">
+                  <button type="button" id="date-today-btn" class="btn-ghost-sm">Today</button>
+                  <button type="button" id="date-tomorrow-btn" class="btn-ghost-sm">Tomorrow</button>
+                  <button
+                    type="button"
+                    id="next-available-btn"
+                    class="btn-secondary-sm next-avail-btn"
+                    title="Jump to the earliest open slot for this doctor"
+                  >
+                    Next Available Slot
+                  </button>
+                </div>
+              </div>
+
+              <!-- Horizontal Pill Date Strip -->
+              <div class="date-strip-section" aria-label="Appointment Date Selector">
+                <div class="date-strip-header">
+                  <div class="date-strip-title-wrap">
+                    <span class="field-label">Appointment Date</span>
+                    <span class="meta-sep" aria-hidden="true">&middot;</span>
+                    <span id="date-strip-month" class="date-strip-month mono-num"></span>
+                  </div>
+                  <div class="date-strip-arrows">
+                    <button
+                      type="button"
+                      id="date-prev-week-btn"
+                      class="date-nav-btn"
+                      aria-label="Previous week"
+                      title="Previous week"
+                    >
+                      &larr;
+                    </button>
+                    <button
+                      type="button"
+                      id="date-next-week-btn"
+                      class="date-nav-btn"
+                      aria-label="Next week"
+                      title="Next week"
+                    >
+                      &rarr;
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  id="date-pill-strip"
+                  class="date-pill-strip"
+                  role="listbox"
+                  aria-label="Select appointment date"
+                >
+                  <!-- Rendered dynamically by script.js -->
+                </div>
+              </div>
+
+              <!-- Sunday Closed Notice -->
+              <div id="sunday-banner" class="sunday-banner is-hidden" role="status">
+                <div class="sunday-banner-text">
+                  <strong>Clinic is closed on Sundays</strong>
+                  <span>
+                    Consultations operate Monday through Saturday from 09:00 AM to 05:00 PM.
+                  </span>
+                </div>
+                <button type="button" id="jump-monday-btn" class="btn-secondary-sm">
+                  Jump to Monday
+                </button>
+              </div>
+            </div>
+
+            <!-- Side-by-Side Lower Bento Grid: 30-Minute Slots + Patient Booking Ticket -->
+            <div class="desk-lower-grid">
+              <!-- 30-Minute Grouped Pill Slot Grid Bento Card -->
+              <div class="slots-bento-card bento-card">
+                <div class="slots-toolbar">
+                  <div class="slots-heading-group">
+                    <h3 class="subsection-title">30-Minute Schedule</h3>
+                    <span id="selected-date-label" class="selected-date-label mono-num"></span>
+                  </div>
+
+                  <div class="slot-legend" aria-label="Slot status legend">
+                    <span class="legend-item">
+                      <span class="legend-swatch swatch-free" aria-hidden="true"></span>
+                      <span>Free</span>
+                    </span>
+                    <span class="legend-item">
+                      <span class="legend-swatch swatch-selected" aria-hidden="true"></span>
+                      <span>Selected</span>
+                    </span>
+                    <span class="legend-item">
+                      <span class="legend-swatch swatch-booked" aria-hidden="true"></span>
+                      <span>Booked</span>
+                    </span>
+                    <span class="legend-item">
+                      <span class="legend-swatch swatch-lunch" aria-hidden="true"></span>
+                      <span>Lunch</span>
+                    </span>
+                    <span class="legend-item">
+                      <span class="legend-swatch swatch-past" aria-hidden="true"></span>
+                      <span>Past</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div id="slot-grid" class="slot-groups" role="group" aria-label="Available time slots">
+                  <!-- Morning, Lunch Break, and Afternoon groups rendered dynamically by script.js -->
+                </div>
+              </div>
+
+              <!-- Boarding-Pass / Ticket-Stub Booking Form Bento Card -->
+              <form id="booking-form" class="ticket-panel bento-card" novalidate>
+                <div class="ticket-header">
+                  <div>
+                    <span class="ticket-eyebrow">Appointment Boarding Pass</span>
+                    <h3 class="subsection-title">Patient Details &amp; Confirm</h3>
+                  </div>
+                  <div class="ticket-stamp-wrap">
+                    <span class="ticket-stamp-label">Booking ID</span>
+                    <span id="ticket-id-stamp" class="ticket-id-stamp mono-num">PENDING</span>
+                  </div>
+                </div>
+
+                <div class="ticket-perforation" aria-hidden="true">
+                  <span class="notch notch-left"></span>
+                  <span class="perforation-line"></span>
+                  <span class="notch notch-right"></span>
+                </div>
+
+                <div class="ticket-summary-grid">
+                  <div class="ticket-cell">
+                    <span class="ticket-cell-label">Doctor</span>
+                    <span id="summary-doctor" class="ticket-cell-value">&mdash;</span>
+                  </div>
+                  <div class="ticket-cell">
+                    <span class="ticket-cell-label">Date</span>
+                    <span id="summary-date" class="ticket-cell-value mono-num">&mdash;</span>
+                  </div>
+                  <div class="ticket-cell">
+                    <span class="ticket-cell-label">Time Slot</span>
+                    <span id="summary-slot" class="ticket-cell-value mono-num">Select a slot</span>
+                  </div>
+                  <div class="ticket-cell">
+                    <span class="ticket-cell-label">Fee</span>
+                    <span id="summary-fee" class="ticket-cell-value mono-num">&mdash;</span>
+                  </div>
+                </div>
+
+                <div class="ticket-inputs-grid">
+                  <div class="field-group">
+                    <label for="patient-name" class="field-label">Patient Full Name</label>
+                    <input
+                      type="text"
+                      id="patient-name"
+                      class="text-input"
+                      placeholder="e.g. Priya Sharma"
+                      maxlength="80"
+                      autocomplete="name"
+                      required
+                    />
+                  </div>
+
+                  <div class="field-group">
+                    <div class="field-label-row">
+                      <label for="patient-phone" class="field-label">Phone Number (10 digits)</label>
+                      <span id="phone-digit-hint" class="field-hint mono-num">0 / 10 digits</span>
+                    </div>
+                    <input
+                      type="tel"
+                      id="patient-phone"
+                      class="text-input mono-num"
+                      placeholder="e.g. 9876543210"
+                      maxlength="10"
+                      inputmode="numeric"
+                      pattern="[0-9]{10}"
+                      autocomplete="tel"
+                      required
+                    />
+                    <div id="returning-patient-hint" class="returning-hint is-hidden" role="status">
+                      <!-- Populated dynamically when phone matches active appointments -->
+                    </div>
+                  </div>
+                </div>
+
+                <div id="booking-error" class="inline-error is-hidden" role="alert"></div>
+
+                <div id="booking-receipt" class="booking-receipt is-hidden" role="status">
+                  <div class="receipt-content">
+                    <span class="receipt-title">Booking Confirmed</span>
+                    <span id="receipt-details" class="receipt-details"></span>
+                  </div>
+                  <div class="receipt-actions">
+                    <button type="button" id="receipt-print-btn" class="btn-secondary-sm">
+                      Print Slip
+                    </button>
+                    <a
+                      id="receipt-whatsapp-link"
+                      href="#"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn-secondary-sm"
+                    >
+                      WhatsApp
+                    </a>
+                    <button type="button" id="receipt-copy-btn" class="btn-secondary-sm">
+                      Copy
+                    </button>
+                    <button type="button" id="receipt-ics-btn" class="btn-secondary-sm">
+                      Calendar .ics
+                    </button>
+                    <a href="#appointments-section" class="btn-secondary-sm">View List</a>
+                  </div>
+                </div>
+
+                <div class="ticket-actions">
+                  <button type="button" id="clear-slot-btn" class="btn-secondary">
+                    Reset
+                  </button>
+                  <button type="submit" id="confirm-booking-btn" class="btn-primary">
+                    Confirm Appointment
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- My Appointments Bento Section -->
+        <section
+          id="appointments-section"
+          class="appointments-section bento-card"
+          aria-label="My Appointments"
+        >
+          <div class="appointments-header">
+            <div>
+              <h2 class="section-title">My Appointments</h2>
+              <p id="appointments-filtered-count" class="appointments-subtitle mono-num">
+                0 appointments
+              </p>
+            </div>
+
+            <div class="appointments-filters">
+              <div class="filter-search-wrap">
+                <label for="appt-search" class="sr-only">
+                  Search appointments by patient name, phone, doctor, or booking ID
+                </label>
+                <input
+                  type="search"
+                  id="appt-search"
+                  class="text-input search-input"
+                  placeholder="Search patient, phone, doctor, or ID..."
+                  autocomplete="off"
+                />
+              </div>
+
+              <div class="filter-select-wrap">
+                <span class="sr-only" id="appt-doctor-filter-label">Filter by doctor</span>
+                <div
+                  id="appt-doctor-dropdown"
+                  class="custom-select"
+                  data-dropdown="appt-doctor"
+                >
+                  <button
+                    type="button"
+                    class="custom-select-trigger"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                    aria-labelledby="appt-doctor-filter-label"
+                  >
+                    <span class="custom-select-value">All Doctors</span>
+                    <svg
+                      class="custom-select-chevron"
+                      width="14"
+                      height="14"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M4 6l4 4 4-4"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </button>
+                  <div class="custom-select-menu" role="listbox" tabindex="-1"></div>
+                </div>
+              </div>
+
+              <div class="segmented-control" role="group" aria-label="Filter by appointment status">
+                <button
+                  type="button"
+                  class="segmented-btn is-active"
+                  data-status-filter="all"
+                >
+                  All
+                </button>
+                <button
+                  type="button"
+                  class="segmented-btn"
+                  data-status-filter="confirmed"
+                >
+                  Active
+                </button>
+                <button
+                  type="button"
+                  class="segmented-btn"
+                  data-status-filter="cancelled"
+                >
+                  Cancelled
+                </button>
+              </div>
+
+              <button type="button" id="export-csv-btn" class="btn-secondary-sm">
+                Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div id="appointments-list" class="appointments-list">
+            <!-- Rendered dynamically by script.js -->
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <p class="footer-text">Built by Nayan Thakkar &copy; 2026 | Built for Techfest, IIT Bombay</p>
+      </footer>
+    </div>
+
+    <!-- Add New Doctor Modal -->
+    <div
+      id="add-doctor-modal"
+      class="modal-backdrop is-hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="add-doctor-modal-title"
+      aria-hidden="true"
+    >
+      <div class="modal-panel modal-panel-sm">
+        <div class="modal-header">
+          <div>
+            <span class="modal-kicker">Roster Directory</span>
+            <h3 id="add-doctor-modal-title" class="modal-title">Add New Doctor</h3>
+          </div>
+          <button
+            type="button"
+            id="add-doctor-modal-close"
+            class="modal-close-btn"
+            aria-label="Close add doctor dialog"
+          >
+            &times;
+          </button>
+        </div>
+
+        <form id="add-doctor-form" class="reschedule-form" novalidate>
+          <div class="field-group">
+            <label for="new-doctor-name" class="field-label">Doctor Full Name</label>
+            <input
+              type="text"
+              id="new-doctor-name"
+              class="text-input"
+              placeholder="e.g. Dr. Kavita Iyer"
+              maxlength="70"
+              required
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="new-doctor-specialty" class="field-label">Specialty</label>
+            <input
+              type="text"
+              id="new-doctor-specialty"
+              class="text-input"
+              placeholder="e.g. General Medicine"
+              maxlength="50"
+              required
+            />
+          </div>
+
+          <div class="reschedule-controls-grid">
+            <div class="field-group">
+              <label for="new-doctor-experience" class="field-label">Experience</label>
+              <input
+                type="text"
+                id="new-doctor-experience"
+                class="text-input"
+                placeholder="e.g. 12 yrs exp"
+                maxlength="30"
+                required
+              />
+            </div>
+
+            <div class="field-group">
+              <label for="new-doctor-fee" class="field-label">Consultation Fee (&#8377;)</label>
+              <input
+                type="number"
+                id="new-doctor-fee"
+                class="text-input mono-num"
+                placeholder="e.g. 1000"
+                min="100"
+                max="50000"
+                step="50"
+                required
+              />
+            </div>
+          </div>
+
+          <div id="add-doctor-error" class="inline-error is-hidden" role="alert"></div>
+
+          <div class="modal-actions">
+            <button type="button" id="add-doctor-cancel-btn" class="btn-secondary">
+              Cancel
+            </button>
+            <button type="submit" id="add-doctor-submit-btn" class="btn-primary">
+              Add Specialist
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Cancel Confirmation Modal -->
+    <div
+      id="cancel-modal"
+      class="modal-backdrop is-hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cancel-modal-title"
+      aria-hidden="true"
+    >
+      <div class="modal-panel modal-panel-sm">
+        <div class="modal-header">
+          <div>
+            <span class="modal-kicker">Confirm Action</span>
+            <h3 id="cancel-modal-title" class="modal-title">Cancel Appointment</h3>
+          </div>
+          <button
+            type="button"
+            id="cancel-modal-close"
+            class="modal-close-btn"
+            aria-label="Close cancellation dialog"
+          >
+            &times;
+          </button>
+        </div>
+
+        <p class="modal-copy">
+          This will immediately release the reserved 30-minute time slot back into the schedule.
+        </p>
+
+        <div id="cancel-modal-summary" class="modal-summary-box">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="cancel-modal-keep" class="btn-secondary">
+            Keep Appointment
+          </button>
+          <button type="button" id="cancel-modal-confirm" class="btn-primary">
+            Confirm Cancellation
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reschedule Appointment Modal -->
+    <div
+      id="reschedule-modal"
+      class="modal-backdrop is-hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="reschedule-modal-title"
+      aria-hidden="true"
+    >
+      <div class="modal-panel modal-panel-lg">
+        <div class="modal-header">
+          <div>
+            <span class="modal-kicker">Modify Reservation</span>
+            <h3 id="reschedule-modal-title" class="modal-title">Reschedule Appointment</h3>
+          </div>
+          <button
+            type="button"
+            id="reschedule-modal-close"
+            class="modal-close-btn"
+            aria-label="Close reschedule dialog"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div id="reschedule-current-info" class="modal-summary-box">
+          <!-- Current booking details -->
+        </div>
+
+        <form id="reschedule-form" class="reschedule-form" novalidate>
+          <div class="reschedule-controls-grid">
+            <div class="field-group">
+              <span id="reschedule-doctor-label" class="field-label">Select Doctor</span>
+              <div
+                id="reschedule-doctor-dropdown"
+                class="custom-select"
+                data-dropdown="reschedule-doctor"
+              >
+                <button
+                  type="button"
+                  class="custom-select-trigger"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                  aria-labelledby="reschedule-doctor-label"
+                >
+                  <span class="custom-select-value">Select doctor</span>
+                  <svg
+                    class="custom-select-chevron"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M4 6l4 4 4-4"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+                <div class="custom-select-menu" role="listbox" tabindex="-1"></div>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="reschedule-date" class="field-label">Select New Date</label>
+              <input type="date" id="reschedule-date" class="text-input date-input mono-num" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="reschedule-phone" class="field-label">Patient Phone Number (10 digits)</label>
+              <span id="reschedule-phone-hint" class="field-hint mono-num">0 / 10 digits</span>
+            </div>
+            <input
+              type="tel"
+              id="reschedule-phone"
+              class="text-input mono-num"
+              placeholder="10-digit phone number"
+              maxlength="10"
+              inputmode="numeric"
+              pattern="[0-9]{10}"
+              required
+            />
+          </div>
+
+          <div id="reschedule-sunday-banner" class="sunday-banner is-hidden" role="status">
+            <div class="sunday-banner-text">
+              <strong>Clinic is closed on Sundays</strong>
+              <span>Please select Monday through Saturday to reschedule.</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">Select New 30-Minute Slot</span>
+            <div id="reschedule-slot-grid" class="slot-grid slot-grid-compact" role="group">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <div id="reschedule-error" class="inline-error is-hidden" role="alert"></div>
+
+          <div class="modal-actions">
+            <button type="button" id="reschedule-cancel-btn" class="btn-secondary">
+              Discard Changes
+            </button>
+            <button type="submit" id="reschedule-confirm-btn" class="btn-primary">
+              Save New Schedule
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Printable Boarding-Pass Slip (Shown only during @media print) -->
+    <section id="print-slip-root" class="print-slip-root" aria-hidden="true"></section>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>
